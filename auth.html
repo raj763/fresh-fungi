@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Number | Fresh Fungi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0a74da; --bg: #f4f7f6; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        
+        .auth-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        .logo { font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        
+        h2 { margin-bottom: 10px; font-size: 20px; color: #333; }
+        p.subtitle { color: #888; font-size: 13px; margin-bottom: 25px; }
+        
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { font-size: 13px; color: #666; font-weight: 500; }
+        input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 10px; outline: none; transition: 0.3s; box-sizing: border-box; text-align: center; font-size: 16px; }
+        input:focus { border-color: var(--primary); }
+        
+        .btn-auth { background: var(--primary); color: white; border: none; width: 100%; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-auth:hover { background: #085cad; }
+        
+        .hidden { display: none; }
+        .otp-inputs { display: flex; justify-content: space-between; gap: 10px; }
+        
+        .change-num { font-size: 12px; color: var(--primary); cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="logo"><i class="fas fa-seedling"></i> Fresh Fungi</div>
+        
+        <div id="phone-box">
+            <h2>Login / Signup</h2>
+            <p class="subtitle">Enter your 10-digit mobile number to proceed</p>
+            <div class="input-group">
+                <input type="number" id="user-phone" placeholder="9876543210">
+            </div>
+            <button class="btn-auth" onclick="sendOTP()">Send OTP</button>
+        </div>
+
+        <div id="otp-box" class="hidden">
+            <h2>Verify OTP</h2>
+            <p class="subtitle">Sent to +91 <span id="display-num"></span> <br> <span class="change-num" onclick="location.reload()">Change Number</span></p>
+            <div class="input-group">
+                <input type="number" id="otp-value" placeholder="Enter 4-digit OTP" maxlength="4">
+            </div>
+            <p id="timer" style="font-size: 12px; color: #cc0000; margin-bottom: 15px;">Resend OTP in 25s</p>
+            <button class="btn-auth" onclick="verifyOTP()">Verify & Login</button>
+        </div>
+
+        <div id="name-box" class="hidden">
+            <h2>Welcome!</h2>
+            <p class="subtitle">Please enter your name to complete signup</p>
+            <div class="input-group">
+                <input type="text" id="user-name" placeholder="Your Full Name">
+            </div>
+            <button class="btn-auth" onclick="completeSignup()">Finish & Shop</button>
+        </div>
+    </div>
+
+    <script>
+        let tempPhone = "";
+        const MOCK_OTP = "1234"; // Fake OTP for testing
+
+        function sendOTP() {
+            tempPhone = document.getElementById('user-phone').value;
+            if (tempPhone.length < 10) {
+                alert("Bhai, sahi number daalo!");
+                return;
+            }
+
+            // UI Switch
+            document.getElementById('phone-box').classList.add('hidden');
+            document.getElementById('otp-box').classList.remove('hidden');
+            document.getElementById('display-num').innerText = tempPhone;
+
+            alert("Demo OTP: " + MOCK_OTP); // Asli app mein ye SMS se jata hai
+        }
+
+        function verifyOTP() {
+            const enteredOtp = document.getElementById('otp-value').value;
+
+            if (enteredOtp === MOCK_OTP) {
+                // Check if user already exists
+                const existingUser = localStorage.getItem('user_' + tempPhone);
+                
+                if (existingUser) {
+                    // Purana User: Direct Login
+                    const userData = JSON.parse(existingUser);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('currentUser', JSON.stringify(userData));
+                    alert("Namaste " + userData.name + ", Swagat hai!");
+                    window.location.href = 'index.html';
+                } else {
+                    // Naya User: Name pucho
+                    document.getElementById('otp-box').classList.add('hidden');
+                    document.getElementById('name-box').classList.remove('hidden');
+                }
+            } else {
+                alert("Galat OTP hai bhai, 1234 daal ke dekho!");
+            }
+        }
+
+        function completeSignup() {
+            const name = document.getElementById('user-name').value;
+            if (name === "") {
+                alert("Naam toh batao bhai!");
+                return;
+            }
+
+            const userData = { name: name, phone: tempPhone };
+            localStorage.setItem('user_' + tempPhone, JSON.stringify(userData));
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('currentUser', JSON.stringify(userData));
+
+            alert("Account ban gaya! Swagat hai.");
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

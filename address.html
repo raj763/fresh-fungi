@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Details | Fresh Fungi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0a74da; --bg: #f4f7f6; --accent: #fb641b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); color: #333; }
+
+        .stepper { display: flex; justify-content: center; padding: 30px 0; background: #fff; margin-bottom: 30px; border-bottom: 1px solid #eee; }
+        .step { display: flex; align-items: center; gap: 10px; color: #ccc; font-weight: 600; font-size: 14px; }
+        .step.active { color: var(--primary); }
+        .step.completed { color: #2ecc71; }
+        .line { width: 40px; height: 2px; background: #eee; margin: 0 15px; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 0 20px 50px; }
+        .address-card { background: #fff; padding: 35px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+        
+        h2 { margin-bottom: 10px; font-size: 24px; color: var(--primary); }
+        p.subtitle { color: #777; font-size: 14px; margin-bottom: 25px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #444; }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; padding: 14px; border: 1px solid #e0e0e0; border-radius: 12px; 
+            font-size: 15px; transition: 0.3s; outline: none; background: #fafafa;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(10,116,218,0.1); }
+
+        .service-alert { background: #fff9f0; border: 1px solid #ffeaa7; color: #d35400; padding: 15px; border-radius: 12px; font-size: 13px; margin-bottom: 25px; display: flex; gap: 10px; align-items: flex-start; }
+        .service-alert i { font-size: 18px; margin-top: 2px; }
+
+        .btn-proceed { 
+            width: 100%; background: var(--primary); color: white; border: none; padding: 16px; 
+            border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 10px 20px rgba(10,116,218,0.2);
+        }
+        .btn-proceed:hover { background: #0863ba; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+<div class="stepper">
+    <div class="step completed"><i class="fas fa-check-circle"></i> Cart</div>
+    <div class="line"></div>
+    <div class="step active"><i class="fas fa-dot-circle"></i> Shipping</div>
+    <div class="line"></div>
+    <div class="step"><i class="fas fa-circle"></i> Payment</div>
+</div>
+
+<div class="container">
+    <div class="address-card">
+        <h2>Delivery Address</h2>
+        <p class="subtitle">Please provide your farm-to-home delivery details.</p>
+        
+        <div class="service-alert">
+            <i class="fas fa-truck"></i>
+            <div>
+                <strong>Service Area Note:</strong><br>
+                Hum abhi sirf <b>Patna</b> aur aas-pass ke chune hue districts mein hi delivery kar rahe hain taaki mushrooms fresh pahunche.
+            </div>
+        </div>
+
+        <form id="addressForm">
+            <div class="form-group">
+                <label>Recipient Name</label>
+                <input type="text" id="name" placeholder="Full name of receiver" required>
+            </div>
+
+            <div class="form-group">
+                <label>WhatsApp / Mobile Number</label>
+                <input type="tel" id="mobile" placeholder="10-digit number" pattern="[0-9]{10}" required title="Please enter 10 digit mobile number">
+            </div>
+
+            <div class="form-group">
+                <label>Select District</label>
+                <select id="district" required>
+                    <option value="" disabled selected>Choose your district</option>
+                    <option value="Patna">Patna</option>
+                    <option value="Nalanda">Nalanda (Biharsharif)</option>
+                    <option value="Vaishali">Vaishali (Hajipur)</option>
+                    <option value="Saran">Saran (Chhapra)</option>
+                    <option value="Bhojpur">Bhojpur (Ara)</option>
+                    <option value="Arwal">Arwal</option>
+                    <option value="Jehanabad">Jehanabad</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address (House No, Area, Landmark)</label>
+                <textarea id="address" rows="3" placeholder="Example: Flat 201, Green Appt, Near Gandhi Maidan..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Preferred Delivery Slot</label>
+                <select id="time">
+                    <option value="Morning (7:00 AM - 11:00 AM)">Morning (7AM - 11AM)</option>
+                    <option value="Evening (5:00 PM - 9:00 PM)">Evening (5PM - 9PM)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-proceed">
+                Proceed to Payment <i class="fas fa-credit-card"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('addressForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const shippingDetails = {
+            name: document.getElementById('name').value,
+            mobile: document.getElementById('mobile').value,
+            district: document.getElementById('district').value,
+            address: document.getElementById('address').value,
+            time: document.getElementById('time').value
+        };
+
+        // Save data to localStorage
+        localStorage.setItem('shippingAddress', JSON.stringify(shippingDetails));
+        
+        // Move to payment page
+        window.location.href = 'payment.html';
+    });
+
+    // Cart validation
+    window.onload = function() {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        if(cart.length === 0) {
+            alert("Oops! Your cart is empty.");
+            window.location.href = 'index.html';
+        }
+    }
+</script>
+
+</body>
+</html>
