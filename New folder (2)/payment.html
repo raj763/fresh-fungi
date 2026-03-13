@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Fresh Fungi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f4f7f6; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .pay-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
+        .qr-code { width: 180px; height: 180px; margin: 15px auto; border: 5px solid #f8f9fa; border-radius: 10px; }
+        
+        .btn { width: 100%; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; border: none; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-online { background: #0a74da; color: white; }
+        .btn-cod { background: #2d3436; color: white; }
+        
+        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #0a74da; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top:15px; font-weight:600;">Placing Your Order...</p>
+    </div>
+
+    <div class="pay-card">
+        <h3>Choose Payment Method</h3>
+        
+        <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 15px;">
+            <p style="font-size: 13px; font-weight: 600; color: #666;">Scan to Pay Online</p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=FreshFungi" class="qr-code">
+            <button class="btn btn-online" onclick="confirmOrder('Paid Online')">
+                <i class="fas fa-check-circle"></i> I Have Paid Online
+            </button>
+        </div>
+
+        <p style="color: #999; font-size: 14px; margin-bottom: 15px;">-- OR --</p>
+
+        <button class="btn btn-cod" onclick="confirmOrder('Cash on Delivery')">
+            <i class="fas fa-truck"></i> Cash on Delivery (COD)
+        </button>
+    </div>
+
+    <script>
+        function confirmOrder(method) {
+            // Memory mein save karo ki payment kaise hui
+            localStorage.setItem('paymentMethod', method);
+            
+            // Loader dikhao
+            document.getElementById('loader').style.display = 'flex';
+            
+            // Redirect to Thank You
+            setTimeout(() => {
+                window.location.href = 'thanku.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

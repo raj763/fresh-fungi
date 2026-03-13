@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Invoice | Fresh Fungi Pvt. Ltd.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --primary: #0a74da; --success: #27ae60; --text: #2d3436; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e0e0e0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+
+        /* Success Animation */
+        .success-header { text-align: center; margin-bottom: 20px; animation: slideDown 0.5s ease; }
+        .success-header i { color: var(--success); font-size: 50px; }
+        @keyframes slideDown { from {opacity:0; transform: translateY(-20px)} to {opacity:1; transform: translateY(0)} }
+
+        /* --- Professional Invoice Design --- */
+        .invoice-box { 
+            background: #fff; 
+            width: 100%; 
+            max-width: 700px; 
+            padding: 40px; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+            border: 1px solid #eee;
+            position: relative;
+        }
+
+        .inv-header { display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 20px; margin-bottom: 20px; }
+        .company-info h1 { margin: 0; color: var(--primary); font-size: 28px; }
+        .company-info p { margin: 2px 0; font-size: 12px; color: #666; }
+
+        .inv-details { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 13px; }
+        .bill-to h4, .ship-to h4 { margin: 0 0 5px; text-transform: uppercase; color: #888; font-size: 11px; }
+
+        /* Table Style */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        table th { background: #f8f9fa; text-align: left; padding: 12px; border-bottom: 2px solid #eee; font-size: 14px; }
+        table td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+
+        .totals { display: flex; justify-content: flex-end; }
+        .totals-table { width: 250px; }
+        .totals-table tr td { padding: 5px; border: none; }
+        .grand-total { font-size: 18px; font-weight: 700; color: var(--primary); border-top: 1px solid #ddd; }
+
+        .footer-note { margin-top: 50px; border-top: 1px solid #eee; padding-top: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .signature { text-align: center; }
+        .signature img { width: 100px; filter: grayscale(1); opacity: 0.6; }
+        .signature p { margin: 5px 0 0; font-size: 12px; font-weight: 600; border-top: 1px solid #333; padding-top: 5px; }
+
+        /* Buttons */
+        .btn-area { margin-top: 30px; display: flex; gap: 15px; }
+        .btn { padding: 12px 25px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .btn-download { background: var(--primary); color: white; }
+        .btn-home { background: #636e72; color: white; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="success-header">
+        <i class="fas fa-check-circle"></i>
+        <h2 style="margin: 10px 0 5px;">Order Placed Successfully!</h2>
+        <p style="color: #666; margin: 0;">Your fresh harvest is being packed.</p>
+    </div>
+
+    <div class="invoice-box" id="printInvoice">
+        <div class="inv-header">
+            <div class="company-info">
+                <h1>Fresh Fungi Pvt. Ltd.</h1>
+                <p><b>CIN:</b> U01100BR2026PTC012345</p>
+                <p>123 Farm Street, Near Canal Road,</p>
+                <p>Patna, Bihar - 800001</p>
+                <p><b>Email:</b> hello@freshfungi.com | <b>Phone:</b> +91 6294876006</p>
+            </div>
+            <div style="text-align: right;">
+                <h2 style="margin:0; color:#ddd;">TAX INVOICE</h2>
+                <p style="margin:5px 0;"><b>Invoice No:</b> <span id="billNo"></span></p>
+                <p style="margin:5px 0;"><b>Date:</b> <span id="billDate"></span></p>
+            </div>
+        </div>
+
+        <div class="inv-details">
+            <div class="bill-to">
+                <h4>BILLED TO:</h4>
+                <p><b id="custName"></b></p>
+                <p id="custAddr"></p>
+                <p><b>Mobile:</b> <span id="custMob"></span></p>
+            </div>
+            <div class="ship-to" style="text-align: right;">
+                <h4>PAYMENT INFO:</h4>
+                <p><b>Method:</b> <span id="payMethod"></span></p>
+                <p><b>Status:</b> <span style="color:var(--success)">Confirmed</span></p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th style="text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody id="itemsTable">
+                </tbody>
+        </table>
+
+        <div class="totals">
+            <table class="totals-table">
+                <tr>
+                    <td>Subtotal:</td>
+                    <td style="text-align: right;" id="subtotal">₹0</td>
+                </tr>
+                <tr>
+                    <td>GST (0% - Organic):</td>
+                    <td style="text-align: right;">₹0</td>
+                </tr>
+                <tr>
+                    <td>Delivery Charges:</td>
+                    <td style="text-align: right;">FREE</td>
+                </tr>
+                <tr class="grand-total">
+                    <td>Grand Total:</td>
+                    <td style="text-align: right;" id="grandTotal">₹0</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="footer-note">
+            <div style="font-size: 11px; color: #888;">
+                <p><b>Terms:</b></p>
+                <ul>
+                    <li>Goods once sold will not be taken back.</li>
+                    <li>This is a computer generated invoice.</li>
+                    <li>Organic Mushrooms - Direct Farm Fresh.</li>
+                </ul>
+            </div>
+            <div class="signature">
+                <p>Authorized Signatory</p>
+                <p style="margin-top: 5px; font-size: 10px; color: #000;">For Pritam Organic Mushrooms Pvt. Ltd.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-area">
+        <button class="btn btn-download" onclick="downloadInvoice()">
+            <i class="fas fa-file-pdf"></i> Download Official Invoice
+        </button>
+        <a href="index.html" class="btn btn-home" onclick="localStorage.clear()">
+            <i class="fas fa-home"></i> Back to Shop
+        </a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Load Data
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const addr = JSON.parse(localStorage.getItem('shippingAddress')) || {};
+            const method = localStorage.getItem('paymentMethod') || 'Cash on Delivery';
+            
+            // Set Details
+            document.getElementById('billNo').innerText = 'FF/2026/' + Math.floor(Math.random()*9000 + 1000);
+            document.getElementById('billDate').innerText = new Date().toLocaleDateString();
+            document.getElementById('custName').innerText = addr.name || "Customer";
+            document.getElementById('custAddr').innerText = addr.address || "Patna, Bihar";
+            document.getElementById('custMob').innerText = addr.mobile || "XXXXXXXXXX";
+            document.getElementById('payMethod').innerText = method;
+
+            let total = 0;
+            const table = document.getElementById('itemsTable');
+            
+            cart.forEach(item => {
+                let itemTotal = item.price * item.qty;
+                total += itemTotal;
+                table.innerHTML += `
+                    <tr>
+                        <td><b>${item.name}</b><br><small style="color:#999">Fresh Organic Grade A</small></td>
+                        <td>₹${item.price}</td>
+                        <td>${item.qty}</td>
+                        <td style="text-align: right;">₹${itemTotal}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('subtotal').innerText = "₹" + total;
+            document.getElementById('grandTotal').innerText = "₹" + total;
+        };
+
+        function downloadInvoice() {
+            const element = document.getElementById('printInvoice');
+            const opt = {
+                margin: 10,
+                filename: 'Invoice_FreshFungi.pdf',
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save();
+        }
+    </script>
+</body>
+</html>
